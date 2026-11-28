@@ -111,8 +111,8 @@ const RESOURCES: Record<string, ResourceConfig> = {
   },
   inventory_items: {
     table: 'inventory_items', read: 'inventory:read', write: 'inventory:write',
-    fields: ['sku','name','category','unit','opening_stock','min_stock_threshold','expiry_tracking_enabled','preferred_supplier_id'],
-    required: ['sku','name','category','unit'], search: ['sku','name','category'], order: 'name',
+    fields: ['sku','name','purpose','category','unit','opening_stock','min_stock_threshold','expiry_tracking_enabled','preferred_supplier_id'],
+    required: ['sku','name','category','unit'], search: ['sku','name','purpose','category'], order: 'name',
     defaults: { opening_stock: 0, current_stock: 0, min_stock_threshold: 0, expiry_tracking_enabled: 0 },
   },
   stock_movements: {
