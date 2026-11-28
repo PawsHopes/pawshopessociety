@@ -3,7 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { apiFetch, type AuthUser } from '../lib/api';
 import { AnimalVisualManager } from './AnimalVisualManager';
 import { VisualSiteEditor } from './VisualSiteEditor';
-import { MedicineReferencePanel } from './MedicineReferencePanel';
+import { MedicineReferencePanel, MEDICINE_REFERENCE_ITEMS } from './MedicineReferencePanel';
 
 type Field = { key: string; label: string; type?: 'text' | 'number' | 'date' | 'email' | 'textarea' | 'select' | 'checkbox'; required?: boolean; options?: string[]; optionLabels?: Record<string, string>; relationResource?: string };
 type Resource = { key: string; label: string; permission: string; writePermission?: string; fields: Field[] };
@@ -85,7 +85,7 @@ const RESOURCES: Record<string, Resource[]> = {
   ],
   inventory: [
     { key: 'inventory_items', label: 'Stock Catalogue', permission: 'inventory:read', writePermission: 'inventory:write', fields: [
-      text('sku','SKU',true), text('name','Item name',true), choice('category','Category',['dog_food','cat_food','medicines','vaccines','supplements','cleaning_supplies','medical_equipment','other'],true),
+      text('sku','SKU',true), text('name','Item name',true), area('purpose','Purpose / what this medicine is used for'), choice('category','Category',['dog_food','cat_food','medicines','vaccines','supplements','cleaning_supplies','medical_equipment','other'],true),
       choice('unit','Unit',['kg','g','l','ml','tablet','vial','bottle','pack','piece'],true), num('opening_stock','Opening stock'), num('min_stock_threshold','Low-stock threshold'), choice('expiry_tracking_enabled','Track expiry',['0','1']), relation('preferred_supplier_id','Preferred supplier','suppliers')
     ]},
     { key: 'stock_movements', label: 'Stock Movements', permission: 'inventory:read', writePermission: 'inventory:write', fields: [
@@ -441,6 +441,15 @@ export const ModuleWorkspacePage: React.FC<Props> = ({ user }) => {
     {canWrite && resource && resource.fields.length > 0 && <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
       <div className="mb-4 flex items-center justify-between"><h2 className="font-bold text-slate-900">{editingId ? 'Update record' : `Add ${resource.label}`}</h2>{editingId && <button type="button" onClick={reset} className="text-sm font-semibold text-slate-600 underline">Cancel edit</button>}</div>
       <form onSubmit={submit} className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {resource.key === 'inventory_items' && <div className="md:col-span-2 xl:col-span-3 rounded-xl border border-teal-200 bg-teal-50 p-4">
+          <label className="block text-xs font-bold text-teal-900">Choose a prepared medicine name
+            <select defaultValue="" onChange={(e) => { const item = MEDICINE_REFERENCE_ITEMS.find((entry) => entry.name === e.target.value); if (item) setForm((v) => ({ ...v, name: item.name, purpose: item.use, category: 'medicines', expiry_tracking_enabled: '1' })); }} className="mt-1 w-full rounded-lg border border-teal-300 bg-white px-3 py-2.5 text-sm font-normal text-slate-800">
+              <option value="">Select medicine — name and purpose will fill automatically…</option>
+              {MEDICINE_REFERENCE_ITEMS.map((item) => <option key={item.name} value={item.name}>{item.name} · {item.category}</option>)}
+            </select>
+          </label>
+          <p className="mt-2 text-xs text-teal-900">Medicine name and purpose are prefilled. Please complete SKU, unit, stock quantity, low-stock threshold, supplier and other details below. Quantity and batch/expiry records remain manually entered by your team. No doses are provided.</p>
+        </div>}
         {resource.fields.map((field) => <label key={field.key} className={field.type === 'textarea' ? 'md:col-span-2' : ''}><span className="mb-1 block text-xs font-bold text-slate-600">{field.label}{field.required ? ' *' : ''}</span>{resource.key === 'website_content' && field.key === 'page_slug' && <span className="mb-2 block text-xs font-normal text-slate-500">Choose the existing website page where this update belongs.</span>}{resource.key === 'website_content' && field.key === 'section_key' && <span className="mb-2 block text-xs font-normal text-slate-500">Top = first on page; After introduction = below opening text; Before bottom section = near the end; Bottom = last on page.</span>}
           {field.type === 'textarea' ? <><textarea disabled={!!editingId && !!updateFieldsForResource(resource?.key || '') && !updateFieldsForResource(resource?.key || '')!.includes(field.key)} required={field.required} value={form[field.key] || ''} onChange={(e) => setForm((v) => ({...v,[field.key]:e.target.value}))} rows={2} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />{resource.key === 'website_content' && field.key === 'body_json' && <span className="mt-1 block text-xs font-normal text-slate-500">Write normal sentences or short paragraphs. Do not enter code, HTML or JSON. This is the text visitors will read.</span>}</>
           : field.type === 'select' && field.relationResource && (relationOptions[field.relationResource] || []).length === 0 ? <input disabled={!!editingId && !!updateFieldsForResource(resource?.key || '') && !updateFieldsForResource(resource?.key || '')!.includes(field.key)} required={field.required} type="text" placeholder="Enter existing record ID" value={form[field.key] || ''} onChange={(e) => setForm((v) => ({...v,[field.key]:e.target.value}))} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
