@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Search, X, ArrowUpRight, Loader2 } from 'lucide-react';
 import { apiFetch, type AuthUser } from '../lib/api';
 import { emergencyContacts } from '../data/emergencyContacts';
+import { MEDICINE_REFERENCE_ITEMS } from '../pages/MedicineReferencePanel';
 
 type SearchSource = { module: string; resource: string; label: string; permission: string };
 type SearchHit = { module: string; resource: string; label: string; row: Record<string, unknown>; path?: string };
@@ -46,7 +47,7 @@ const primaryText = (resource: string, row: Record<string, unknown>) => {
     inventory_items: ['name', 'sku'], stock_movements: ['batch_number', 'movement_type'],
     suppliers: ['name', 'contact_person'], purchase_orders: ['po_number'],
     volunteers: ['full_name', 'volunteer_code'], volunteer_tasks: ['title'],
-    website_content: ['title', 'page_slug'], erp_users: ['fullName', 'email'], audit_logs: ['action', 'entityType'], emergency_contacts: ['name', 'category'],
+    website_content: ['title', 'page_slug'], medicine_reference: ['name', 'category'], erp_users: ['fullName', 'email'], audit_logs: ['action', 'entityType'], emergency_contacts: ['name', 'category'],
   };
   const keys = candidates[resource] || ['name', 'title', 'id'];
   return keys.map((key) => row[key]).find((value) => value !== null && value !== undefined && String(value).trim())?.toString() || String(row.id || 'Record');
@@ -95,6 +96,10 @@ export const GlobalSearch: React.FC<{ user: AuthUser }> = ({ user }) => {
           .forEach((row) => extraResults.push({ module: 'audit-logs', resource: 'audit_logs', label: 'Audit Trail', row, path: '/audit-logs' }));
       } catch { /* Optional page search; module results remain available. */ }
     }
+    if (user.permissions.includes('inventory:read')) {
+      MEDICINE_REFERENCE_ITEMS.filter((item) => (item.name + ' ' + item.category + ' ' + item.use + ' ' + item.note).toLowerCase().includes(needle))
+        .forEach((item) => extraResults.push({ module: 'inventory', resource: 'medicine_reference', label: 'Medicine & Deworming Guide', row: item as unknown as Record<string, unknown>, path: '/modules/inventory?medicine=' + encodeURIComponent(item.name) }));
+    }
     if (user.permissions.includes('rescue:read')) {
       emergencyContacts.filter((contact) => JSON.stringify(contact).toLowerCase().includes(needle))
         .forEach((contact) => extraResults.push({ module: 'emergency-directory', resource: 'emergency_contacts', label: 'Emergency Directory', row: contact as unknown as Record<string, unknown>, path: '/emergency-directory' }));
@@ -123,7 +128,7 @@ export const GlobalSearch: React.FC<{ user: AuthUser }> = ({ user }) => {
           <button disabled={busy || !query.trim()} className="inline-flex items-center gap-2 rounded-xl bg-orange-600 px-4 py-3 text-sm font-bold text-white disabled:opacity-50">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}<span className="hidden sm:inline">Search</span></button>
         </form>
         <div className="min-h-0 flex-1 overflow-y-auto p-4">
-          {!searched && <p className="py-10 text-center text-sm text-slate-500">Enter any keyword to search animal, rescue, medical, finance, inventory, volunteer, website, user, audit and emergency-directory records.</p>}
+          {!searched && <p className="py-10 text-center text-sm text-slate-500">Enter any keyword to search animal, rescue, medical, medicine guide, finance, inventory, volunteer, website, user, audit and emergency-directory records.</p>}
           {busy && <p className="py-10 text-center text-sm text-slate-500">Searching accessible records…</p>}
           {!busy && searched && hits.length === 0 && <p className="py-10 text-center text-sm text-slate-500">No matching records found in the sections you can access.</p>}
           {!busy && hits.length > 0 && <div className="space-y-2">
