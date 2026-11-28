@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { apiFetch, type AuthUser } from '../lib/api';
 import { AnimalVisualManager } from './AnimalVisualManager';
 import { VisualSiteEditor } from './VisualSiteEditor';
@@ -89,7 +89,7 @@ const RESOURCES: Record<string, Resource[]> = {
       choice('unit','Unit',['kg','g','l','ml','tablet','vial','bottle','pack','piece'],true), num('opening_stock','Opening stock'), num('min_stock_threshold','Low-stock threshold'), choice('expiry_tracking_enabled','Track expiry',['0','1']), relation('preferred_supplier_id','Preferred supplier','suppliers')
     ]},
     { key: 'stock_movements', label: 'Stock Movements', permission: 'inventory:read', writePermission: 'inventory:write', fields: [
-      relation('item_id','Inventory item','inventory_items',true), choice('movement_type','Movement type',['opening','purchase_in','issue_out','expired_writeoff','adjustment'],true), num('quantity_delta','Quantity change (positive in, negative out)',true),
+      relation('item_id','Inventory item','inventory_items',true), choice('movement_type','Movement type',['opening','purchase_in','issue_out','expired_writeoff','adjustment'],true), num('quantity_delta','Quantity received / issued (positive in, negative out)',true),
       text('batch_number','Batch number'), date('expiry_date','Expiry date'), relation('animal_id','Animal','animals'), relation('purchase_order_id','Purchase order','purchase_orders'), area('notes','Notes')
     ]},
     { key: 'suppliers', label: 'Suppliers', permission: 'inventory:read', writePermission: 'inventory:write', fields: [
@@ -148,6 +148,7 @@ interface Props { user: AuthUser; }
 export const ModuleWorkspacePage: React.FC<Props> = ({ user }) => {
   const { moduleKey = '' } = useParams();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const resources = RESOURCES[moduleKey] || [];
   const available = useMemo(() => resources.filter((r) => user.permissions.includes(r.permission)), [resources, user.permissions]);
   const [resourceKey, setResourceKey] = useState('');
@@ -199,6 +200,12 @@ export const ModuleWorkspacePage: React.FC<Props> = ({ user }) => {
   };
 
   useEffect(() => { setResourceKey(''); setForm({}); setEditingId(null); setSearch(''); setPage(0); setTotal(0); setFeedback(''); }, [moduleKey]);
+  useEffect(() => {
+    const requestedResource = searchParams.get('resource');
+    const requestedQuery = searchParams.get('q');
+    if (requestedResource && available.some((item) => item.key === requestedResource)) setResourceKey(requestedResource);
+    if (requestedQuery !== null) { setSearch(requestedQuery); setPage(0); }
+  }, [moduleKey, searchParams, available]);
   useEffect(() => {
     if (moduleKey === 'animals' && user.permissions.includes('animals:read')) {
       apiFetch<typeof animalSummary>('/api/v1/admin/modules/animals/summary').then((res) => { if (res.success && res.data) setAnimalSummary(res.data); });
@@ -428,6 +435,7 @@ export const ModuleWorkspacePage: React.FC<Props> = ({ user }) => {
     {resource?.key === 'website_content' && <VisualSiteEditor canEdit={canEdit} canPublish={user.permissions.includes('cms:publish')} onEditDraft={beginEdit} onRefresh={load} />}
     {feedback && <div role="status" className="rounded-xl bg-slate-900 px-4 py-3 text-sm text-white">{feedback}</div>}
     {moduleKey === 'inventory' && <MedicineReferencePanel />}
+    {moduleKey === 'inventory' && <section className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-950"><strong>How to record medicine stock</strong><p className="mt-1">First add the medicine in <b>Stock Catalogue</b>. Then select <b>Stock Movements</b> from Workspace to manually enter quantity received or issued, batch number and expiry date. Record each batch separately so expiry tracking stays accurate. The medicine guide below is for reference only; stock quantities and expiry dates are entered by your team.</p></section>}
     {moduleKey === 'inventory' && inventoryAlerts && <section className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950"><strong>Inventory alerts</strong><p className="mt-1">Low stock: {inventoryAlerts.lowStock.length} · Expired batches: {inventoryAlerts.expired.length} · Expiring in 30 days: {inventoryAlerts.expiring.length}</p></section>}
     {moduleKey === 'medical' && medicalAlerts && <section className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950"><strong>Vaccination reminders</strong><p className="mt-1">Overdue: {medicalAlerts.overdue.length} · Due within 30 days: {medicalAlerts.due.length}</p></section>}
     {canWrite && resource && resource.fields.length > 0 && <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
