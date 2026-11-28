@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { apiFetch, type AuthUser } from '../lib/api';
 import { AnimalVisualManager } from './AnimalVisualManager';
 import { VisualSiteEditor } from './VisualSiteEditor';
+import { MedicineReferencePanel } from './MedicineReferencePanel';
 
 type Field = { key: string; label: string; type?: 'text' | 'number' | 'date' | 'email' | 'textarea' | 'select' | 'checkbox'; required?: boolean; options?: string[]; optionLabels?: Record<string, string>; relationResource?: string };
 type Resource = { key: string; label: string; permission: string; writePermission?: string; fields: Field[] };
@@ -426,6 +427,7 @@ export const ModuleWorkspacePage: React.FC<Props> = ({ user }) => {
     </section>}
     {resource?.key === 'website_content' && <VisualSiteEditor canEdit={canEdit} canPublish={user.permissions.includes('cms:publish')} onEditDraft={beginEdit} onRefresh={load} />}
     {feedback && <div role="status" className="rounded-xl bg-slate-900 px-4 py-3 text-sm text-white">{feedback}</div>}
+    {moduleKey === 'inventory' && <MedicineReferencePanel />}
     {moduleKey === 'inventory' && inventoryAlerts && <section className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950"><strong>Inventory alerts</strong><p className="mt-1">Low stock: {inventoryAlerts.lowStock.length} · Expired batches: {inventoryAlerts.expired.length} · Expiring in 30 days: {inventoryAlerts.expiring.length}</p></section>}
     {moduleKey === 'medical' && medicalAlerts && <section className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950"><strong>Vaccination reminders</strong><p className="mt-1">Overdue: {medicalAlerts.overdue.length} · Due within 30 days: {medicalAlerts.due.length}</p></section>}
     {canWrite && resource && resource.fields.length > 0 && <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
