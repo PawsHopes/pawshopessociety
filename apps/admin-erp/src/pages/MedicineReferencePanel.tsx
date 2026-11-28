@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react';
 
-type Species = 'Dog' | 'Cat' | 'Bird' | 'Rabbit' | 'Cow' | 'Goat' | 'Other';
+type Species = 'Dog' | 'Cat' | 'Bird' | 'Rabbit' | 'Guinea Pig' | 'Cow' | 'Buffalo' | 'Goat' | 'Sheep' | 'Horse' | 'Pig' | 'Camel' | 'Monkey' | 'Squirrel' | 'Reptile' | 'Other';
 type ReferenceItem = { name: string; category: string; use: string; note: string; species: Species[]; prescription?: boolean };
 
-const SPECIES: Species[] = ['Dog', 'Cat', 'Bird', 'Rabbit', 'Cow', 'Goat', 'Other'];
+const SPECIES: Species[] = ['Dog', 'Cat', 'Bird', 'Rabbit', 'Guinea Pig', 'Cow', 'Buffalo', 'Goat', 'Sheep', 'Horse', 'Pig', 'Camel', 'Monkey', 'Squirrel', 'Reptile', 'Other'];
 
 const ITEMS: ReferenceItem[] = [
   { name: 'Normal Saline 0.9% (NS)', category: 'IV fluids', use: 'Fluid and sodium/chloride replacement; also sterile wound irrigation when the correct sterile product is used.', note: 'IV rate and volume must be prescribed after assessing hydration, circulation, electrolytes and heart/kidney status.', species: SPECIES, prescription: true },
@@ -15,7 +15,7 @@ const ITEMS: ReferenceItem[] = [
   { name: 'Cephalexin', category: 'Antibiotic', use: 'Selected susceptible bacterial skin and soft-tissue infections.', note: 'Prescription only; diagnosis and course length must be set by a veterinarian.', species: ['Dog', 'Cat'], prescription: true },
   { name: 'Doxycycline', category: 'Antibiotic', use: 'Selected tick-borne and other susceptible infections, depending on species and diagnosis.', note: 'Prescription only. Species-specific risks and correct administration matter.', species: ['Dog', 'Cat'], prescription: true },
   { name: 'Metronidazole', category: 'Antimicrobial', use: 'Selected anaerobic bacterial or protozoal conditions.', note: 'Prescription only; not a general diarrhoea medicine. Incorrect or prolonged use can cause neurological toxicity.', species: ['Dog', 'Cat'], prescription: true },
-  { name: 'Fenbendazole', category: 'Deworming', use: 'Treatment of several intestinal worms; exact coverage depends on parasite and species.', note: 'Use a species-labelled veterinary product and vet-approved schedule. Not every parasite is covered.', species: ['Dog', 'Cat', 'Bird', 'Rabbit', 'Cow', 'Goat'], prescription: true },
+  { name: 'Fenbendazole', category: 'Deworming', use: 'Treatment of several intestinal worms; exact coverage depends on parasite and species.', note: 'Use a species-labelled veterinary product and vet-approved schedule. Not every parasite is covered.', species: SPECIES, prescription: true },
   { name: 'Pyrantel pamoate', category: 'Deworming', use: 'Commonly used against roundworms and hookworms in dogs and cats.', note: 'Does not cover all worms, including tapeworms. Confirm age, weight and product concentration.', species: ['Dog', 'Cat'], prescription: true },
   { name: 'Praziquantel', category: 'Deworming', use: 'Tapeworm treatment in species and formulations for which it is labelled.', note: 'Check the exact product label and species. Flea control may be needed to prevent some tapeworm reinfections.', species: ['Dog', 'Cat', 'Bird'], prescription: true },
   { name: 'Species-specific broad-spectrum dewormer', category: 'Deworming', use: 'Routine parasite control selected for the animal species, age, lifestyle and local parasite risk.', note: 'Do not use a dog product in cats, birds, rabbits or livestock unless the label/vet explicitly permits it. Avoid blind calendar dosing.', species: SPECIES, prescription: true },
@@ -46,7 +46,7 @@ export const MedicineReferencePanel: React.FC = () => {
     <div>
       <p className="text-xs font-bold uppercase tracking-wider text-teal-700">Veterinary reference · Not a prescription</p>
       <h2 className="mt-1 text-lg font-extrabold text-slate-900">Medicine & Deworming Guide</h2>
-      <p className="mt-1 text-sm text-slate-600">Select an animal to see relevant medicine categories, common uses and safety notes. This guide explains purpose only; it does not provide doses or authorise treatment.</p>
+      <p className="mt-1 text-sm text-slate-600">Select an animal species to see relevant medicine categories, common uses and safety notes. Exotic animals and livestock require species-specific veterinary guidance. This guide explains purpose only; it does not provide doses or authorise treatment.</p>
     </div>
     <div className="grid gap-3 sm:grid-cols-3">
       <label className="text-xs font-bold text-slate-600">Animal species
@@ -76,7 +76,7 @@ export const MedicineReferencePanel: React.FC = () => {
       {visible.length === 0 && <p className="rounded-xl bg-slate-50 p-5 text-sm text-slate-500 md:col-span-2">No reference items match this selection.</p>}
     </div>
     <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-5 text-amber-950">
-      <strong>Important shelter rule:</strong> This is an educational reference, not a treatment chart. Never calculate or administer doses from this page. Confirm species, exact weight, age, pregnancy status, diagnosis, allergies, product concentration and expiry with the veterinarian. Human painkillers such as ibuprofen, diclofenac and paracetamol combinations must not be given without explicit veterinary direction. IV fluids, antibiotics, injections, emergency drugs and dewormers require a written vet protocol. Birds, rabbits and livestock need species-specific products; a dog/cat medicine is not automatically safe for them.
+      <strong>Important shelter rule:</strong> This is an educational reference, not a treatment chart. Never calculate or administer doses from this page. Confirm species, exact weight, age, pregnancy status, diagnosis, allergies, product concentration and expiry with the veterinarian. Human painkillers such as ibuprofen, diclofenac and paracetamol combinations must not be given without explicit veterinary direction. IV fluids, antibiotics, injections, emergency drugs and dewormers require a written vet protocol. Birds, rabbits, guinea pigs, reptiles, monkeys and livestock need species-specific products; a dog/cat medicine is not automatically safe for them.
     </div>
   </section>;
 };
