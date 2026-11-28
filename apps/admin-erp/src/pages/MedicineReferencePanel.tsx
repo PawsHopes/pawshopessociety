@@ -1,11 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 
-type Species = 'Dog' | 'Cat' | 'Bird' | 'Rabbit' | 'Guinea Pig' | 'Cow' | 'Buffalo' | 'Goat' | 'Sheep' | 'Horse' | 'Pig' | 'Camel' | 'Monkey' | 'Squirrel' | 'Reptile' | 'Other';
-type ReferenceItem = { name: string; category: string; use: string; note: string; species: Species[]; prescription?: boolean };
+export type Species = 'Dog' | 'Cat' | 'Bird' | 'Rabbit' | 'Guinea Pig' | 'Cow' | 'Buffalo' | 'Goat' | 'Sheep' | 'Horse' | 'Pig' | 'Camel' | 'Monkey' | 'Squirrel' | 'Reptile' | 'Other';
+export type ReferenceItem = { name: string; category: string; use: string; note: string; species: Species[]; prescription?: boolean };
 
 const SPECIES: Species[] = ['Dog', 'Cat', 'Bird', 'Rabbit', 'Guinea Pig', 'Cow', 'Buffalo', 'Goat', 'Sheep', 'Horse', 'Pig', 'Camel', 'Monkey', 'Squirrel', 'Reptile', 'Other'];
 
-const ITEMS: ReferenceItem[] = [
+export const MEDICINE_REFERENCE_ITEMS: ReferenceItem[] = [
   { name: 'Normal Saline 0.9% (NS)', category: 'IV fluids', use: 'Fluid and sodium/chloride replacement; also sterile wound irrigation when the correct sterile product is used.', note: 'IV rate and volume must be prescribed after assessing hydration, circulation, electrolytes and heart/kidney status.', species: SPECIES, prescription: true },
   { name: 'Ringer Lactate (RL)', category: 'IV fluids', use: 'Balanced crystalloid commonly used for dehydration and fluid resuscitation.', note: 'Not suitable for every patient. Vet must select fluid, route, volume and rate; monitor during administration.', species: SPECIES, prescription: true },
   { name: 'Plasma-Lyte / balanced crystalloid', category: 'IV fluids', use: 'Alternative balanced fluid for selected dehydration and resuscitation cases.', note: 'Use only under a veterinarian’s fluid plan.', species: SPECIES, prescription: true },
@@ -31,12 +31,13 @@ const ITEMS: ReferenceItem[] = [
   { name: 'Activated charcoal (veterinary protocol)', category: 'Poisoning support', use: 'May reduce absorption of selected toxins when given at the right time.', note: 'Not appropriate for every poison or an animal with impaired consciousness/airway risk. Call a vet/poison service first.', species: SPECIES, prescription: true },
 ];
 
-export const MedicineReferencePanel: React.FC = () => {
+export const MedicineReferencePanel: React.FC<{ initialQuery?: string }> = ({ initialQuery = '' }) => {
   const [species, setSpecies] = useState<Species>('Dog');
   const [category, setCategory] = useState('All');
-  const [query, setQuery] = useState('');
-  const categories = useMemo(() => ['All', ...Array.from(new Set(ITEMS.map((item) => item.category)))], []);
-  const visible = useMemo(() => ITEMS.filter((item) =>
+  const [query, setQuery] = useState(initialQuery);
+  useEffect(() => { setQuery(initialQuery); }, [initialQuery]);
+  const categories = useMemo(() => ['All', ...Array.from(new Set(MEDICINE_REFERENCE_ITEMS.map((item) => item.category)))], []);
+  const visible = useMemo(() => MEDICINE_REFERENCE_ITEMS.filter((item) =>
     item.species.includes(species) &&
     (category === 'All' || item.category === category) &&
     (query.trim() === '' || (item.name + ' ' + item.use + ' ' + item.category).toLowerCase().includes(query.toLowerCase()))
