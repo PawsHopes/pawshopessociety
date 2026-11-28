@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import type { AuthUser } from './lib/api';
 import { NotificationCenter } from './components/NotificationCenter';
+import { GlobalSearch } from './components/GlobalSearch';
 
 interface LayoutProps { user: AuthUser; children: React.ReactNode; onLogout: () => void; }
 const NAV_ITEMS = [
@@ -62,7 +63,7 @@ export const Layout: React.FC<LayoutProps> = ({ user, children, onLogout }) => {
           <p className="mt-2 text-[10px] leading-relaxed text-slate-500">Automatic sign-out after 15 minutes of inactivity. Maximum app session: 8 hours.</p>
         </div>
       </aside>
-      <main className="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto"><div className="mb-4 flex justify-end"><NotificationCenter canRun={canRunNotifications} /></div>{children}</main>
+      <main className="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto"><div className="mb-4 flex items-center justify-end gap-2"><GlobalSearch user={user} /><NotificationCenter canRun={canRunNotifications} /></div>{children}</main>
     </div>
   );
 };
