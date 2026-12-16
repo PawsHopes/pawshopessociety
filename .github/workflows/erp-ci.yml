@@ -45,7 +45,10 @@ jobs:
 
       - name: Install frontend dependencies
         working-directory: apps/admin-erp
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+        run: |
+          # Avoid inheriting a stale lock generated from an earlier dependency tree.
+          rm -f package-lock.json
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
 
       # Runtime packages are gated here. Current GHSA-fc5q-39xc-vjpf affects picomatch <=4.0.7,
       # pulled only through Vite/Tailwind build tooling; upstream has not published a patched release.
@@ -111,7 +114,10 @@ jobs:
 
       - name: Install Worker dependencies
         working-directory: workers/api
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+        run: |
+          # Avoid inheriting a stale lock generated from an earlier dependency tree.
+          rm -f package-lock.json
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
 
       # Gate runtime packages. Current GHSA-fc5q-39xc-vjpf affects picomatch <=4.0.7,
       # a transitive dev-tool dependency (Vitest/Vite); the advisory currently has no patched release.
@@ -441,7 +447,10 @@ jobs:
 
       - name: Install Worker dependencies
         working-directory: workers/api
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+        run: |
+          # Avoid inheriting a stale lock generated from an earlier dependency tree.
+          rm -f package-lock.json
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
 
       - name: Install audited Worker dependencies
         working-directory: workers/api
@@ -599,7 +608,10 @@ jobs:
 
       - name: Install Worker dependencies
         working-directory: workers/api
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+        run: |
+          # Avoid inheriting a stale lock generated from an earlier dependency tree.
+          rm -f package-lock.json
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
 
       - name: Install audited Worker dependencies
         working-directory: workers/api
