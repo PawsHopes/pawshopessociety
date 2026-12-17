@@ -85,7 +85,7 @@ const RESOURCES: Record<string, Resource[]> = {
   ],
   inventory: [
     { key: 'inventory_items', label: 'Stock Catalogue', permission: 'inventory:read', writePermission: 'inventory:write', fields: [
-      text('sku','SKU',true), text('name','Item name',true), area('purpose','Purpose / what this medicine is used for'), choice('category','Category',['dog_food','cat_food','medicines','vaccines','supplements','cleaning_supplies','medical_equipment','other'],true),
+      text('sku','SKU',true), text('name','Medicine name',true), area('purpose','Purpose / what this medicine is used for'), text('pack_size_or_form','Pack size / strength / formulation'), text('quantity_as_recorded','Actual quantity as recorded (leave blank if unknown)'), text('expiry_mm_yyyy','Expiry (MM/YYYY)'), choice('stock_status','Stock status',['In stock','Out of stock','Unknown'],true), area('notes','Inventory notes / quantity clarification'), choice('category','Category',['dog_food','cat_food','medicines','vaccines','supplements','cleaning_supplies','medical_equipment','other'],true),
       choice('unit','Unit',['kg','g','l','ml','tablet','vial','bottle','pack','piece'],true), num('opening_stock','Opening stock'), num('min_stock_threshold','Low-stock threshold'), choice('expiry_tracking_enabled','Track expiry',['0','1']), relation('preferred_supplier_id','Preferred supplier','suppliers')
     ]},
     { key: 'stock_movements', label: 'Stock Movements', permission: 'inventory:read', writePermission: 'inventory:write', fields: [
@@ -414,7 +414,7 @@ export const ModuleWorkspacePage: React.FC<Props> = ({ user }) => {
   if (resource?.key === 'donations') columns.push('verification_status','receipt_number');
   if (resource?.key === 'expenses') columns.push('approval_status','payment_status');
   if (resource?.key === 'stock_movements') columns.push('approval_status');
-  if (resource?.key === 'inventory_items') columns.push('current_stock');
+  if (resource?.key === 'inventory_items') columns.push('current_stock','pack_size_or_form','quantity_as_recorded','expiry_mm_yyyy','stock_status','notes');
   if (resource?.key === 'adoption_applications' || resource?.key === 'foster_applications') columns.push('status');
 
   if (resource && !columns.includes('id')) columns.unshift('id');
